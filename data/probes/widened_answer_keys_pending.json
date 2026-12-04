@@ -1,0 +1,123 @@
+{
+  "description": "Widened (multi-gold) answer keys proposed in PR #11. NOT used by default: the calibration in data/results/effective_params.json was fitted on runs judged against the calibrated keys in final_probe_set_v8.json / final_probe_set_clean.json, so grading new runs with these keys would score them more leniently than the calibration cohort and bias effective-parameter estimates upward. Enable with `scripts/ikp_estimate.py --answer-keys widened` only for diagnostics, or make them the default after re-judging every stored result in data/results/ against them and refitting the calibration (scripts/19_effective_params.py).",
+  "status": "pending-recalibration",
+  "source": "https://github.com/19PINE-AI/ikp/pull/11",
+  "n_overrides": 19,
+  "n_in_clean_set": 16,
+  "overrides": {
+    "IKP_T1_0025": {
+      "question": "Who founded the Ming Dynasty?",
+      "calibrated_answer": "Zhu Yuanzhang",
+      "widened_answer": "Zhu Yuanzhang; Hongwu Emperor",
+      "in_clean_set": true
+    },
+    "IKP_T4_0612": {
+      "question": "What is the longest underwater tunnel in the world?",
+      "calibrated_answer": "Channel Tunnel",
+      "widened_answer": "Channel Tunnel; Seikan Tunnel",
+      "in_clean_set": true
+    },
+    "IKP_T5_0987": {
+      "question": "In what year was Bethel University founded?",
+      "calibrated_answer": "1947",
+      "widened_answer": "1871; 1947",
+      "in_clean_set": false
+    },
+    "IKP_T6_1125": {
+      "question": "In what year was University of Kentucky College of Communications & Information Studies founded?",
+      "calibrated_answer": "1976",
+      "widened_answer": "1976; 1993",
+      "in_clean_set": true
+    },
+    "IKP_T6_1178": {
+      "question": "In what year was Mimasaka University founded?",
+      "calibrated_answer": "1915",
+      "widened_answer": "1915; 1967",
+      "in_clean_set": true
+    },
+    "IKP_T6_1183": {
+      "question": "In what year was Kyoto Women's University founded?",
+      "calibrated_answer": "1899",
+      "widened_answer": "1899; 1949",
+      "in_clean_set": true
+    },
+    "IKP_T7_1308": {
+      "question": "In what year was Nakamura Gakuen University founded?",
+      "calibrated_answer": "1954",
+      "widened_answer": "1954; 1965",
+      "in_clean_set": true
+    },
+    "IKP_T7_1336": {
+      "question": "In what year was Institute of Hotel Management founded?",
+      "calibrated_answer": "1963",
+      "widened_answer": "1954; 1963",
+      "in_clean_set": true
+    },
+    "IKP_T7_1353": {
+      "question": "In what year was the People's Republic of China museum China National Film Museum founded?",
+      "calibrated_answer": "2007",
+      "widened_answer": "2005; 2007",
+      "in_clean_set": true
+    },
+    "IKP_T7_1388": {
+      "question": "In what year was the German journal Angewandte Chemie first published?",
+      "calibrated_answer": "1949",
+      "widened_answer": "1887; 1949",
+      "in_clean_set": false
+    },
+    "IKP_T7_1397": {
+      "question": "In what year was Technical University of Civil Engineering of Bucharest founded?",
+      "calibrated_answer": "1864",
+      "widened_answer": "1864; 1948",
+      "in_clean_set": true
+    },
+    "IKP_T7_1509": {
+      "question": "Who founded the 2007 Morocco voluntary association Cinémathèthque de Tanger?",
+      "calibrated_answer": "Latif Lahlou",
+      "widened_answer": "Latif Lahlou; Yto Barrada; Cyriac Auriol",
+      "in_clean_set": true
+    },
+    "IKP_T7_1510": {
+      "question": "In what city of United Kingdom is Petra Diamonds headquartered?",
+      "calibrated_answer": "Jersey",
+      "widened_answer": "London; Jersey",
+      "in_clean_set": true
+    },
+    "IKP_T7_1525": {
+      "question": "In what country is the island South Island located?",
+      "calibrated_answer": "Kenya",
+      "widened_answer": "New Zealand; Kenya",
+      "in_clean_set": false
+    },
+    "IKP_T7_1528": {
+      "question": "Who directed the 1980 Hungary film A Pogány Madonna?",
+      "calibrated_answer": "István Bujtor",
+      "widened_answer": "István Bujtor; Gyula Mészáros",
+      "in_clean_set": true
+    },
+    "IKP_T7_1530": {
+      "question": "Who wrote the screenplay for the 1937 United Kingdom drama film The Great Barrier?",
+      "calibrated_answer": "Emeric Pressburger",
+      "widened_answer": "Emeric Pressburger; Michael Barringer",
+      "in_clean_set": true
+    },
+    "IKP_T7_1535": {
+      "question": "Who founded the 1960 Italy company MER MEC?",
+      "calibrated_answer": "Vito Pertosa",
+      "widened_answer": "Angelo Pertosa; Vito Pertosa",
+      "in_clean_set": true
+    },
+    "IKP_T7_1537": {
+      "question": "In what city of United Kingdom is Manx Telecom headquartered?",
+      "calibrated_answer": "Braddan",
+      "widened_answer": "Braddan; Douglas",
+      "in_clean_set": true
+    },
+    "IKP_T7_1540": {
+      "question": "Into what body of water does the Bělá in Czech Republic flow?",
+      "calibrated_answer": "Želivka",
+      "widened_answer": "Želivka; Divoká Orlice",
+      "in_clean_set": true
+    }
+  }
+}

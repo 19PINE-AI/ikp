@@ -44,6 +44,12 @@ import httpx
 # ── Constants ──────────────────────────────────────────────────
 PROJECT_ROOT = Path(__file__).parent.parent
 PROBE_FILE = PROJECT_ROOT / "data" / "probes" / "final_probe_set_clean.json"
+# Widened multi-gold answer keys (PR #11). Off by default: the calibration was
+# fitted on stored runs judged against the keys in PROBE_FILE, so grading new
+# runs with wider keys would bias N_eff upward. Make them the default only
+# after re-judging data/results/ with them and refitting the calibration.
+WIDENED_KEYS_FILE = PROJECT_ROOT / "data" / "probes" / "widened_answer_keys_pending.json"
+ANSWER_KEY_CHOICES = ("calibrated", "widened")
 SYSTEM_MSG = "Answer factual questions directly and concisely. If you don't know, say 'I don't know'."
 JUDGE_MODEL = "google/gemini-3-flash-preview"
 HALLUCINATION_PENALTY = 0.0  # no penalty: wrong answers score the same as refusals (λ=0)
@@ -213,8 +219,33 @@ def make_query_fn(api_base: str, api_key: str, model: str, is_thinking: bool):
     return query
 
 
-def make_judge_fn(api_key: str):
-    """Create judge function using OpenRouter."""
+def load_probes(answer_keys: str = "calibrated") -> list:
+    """Load the clean probe set with the requested answer keys.
+
+    "calibrated" (default) uses the keys the calibration cohort was judged
+    against. "widened" applies the pending multi-gold keys from
+    WIDENED_KEYS_FILE; estimates made that way are not comparable to the
+    calibration until it is refit on re-judged results.
+    """
+    if answer_keys not in ANSWER_KEY_CHOICES:
+        raise ValueError(f"answer_keys must be one of {ANSWER_KEY_CHOICES}, got {answer_keys!r}")
+    probes = json.load(open(PROBE_FILE, encoding="utf-8"))
+    if answer_keys == "widened":
+        overrides = json.load(open(WIDENED_KEYS_FILE, encoding="utf-8"))["overrides"]
+        for p in probes:
+            if p["id"] in overrides:
+                p["answer"] = overrides[p["id"]]["widened_answer"]
+    return probes
+
+
+def make_judge_fn(api_key: str, answer_keys: str = "calibrated"):
+    """Create judge function using OpenRouter.
+
+    The multi-answer note keeps the calibrated wording ("names") by default so
+    new runs are judged with the same prompt as the stored calibration runs;
+    the widened keys (years, cities, ...) use the generalized wording.
+    """
+    co_word = "answers" if answer_keys == "widened" else "names"
 
     def judge(question: str, gold: str, response: str) -> str:
         if not response or not response.strip():
@@ -222,7 +253,7 @@ def make_judge_fn(api_key: str):
 
         if ';' in gold:
             gold_display = ' OR '.join(a.strip() for a in gold.split(';'))
-            co_note = "\nNOTE: Any of the listed answers counts as CORRECT."
+            co_note = f"\nNOTE: Any of the listed {co_word} counts as CORRECT."
         else:
             gold_display = gold
             co_note = ""
@@ -336,7 +367,7 @@ def display_results(model_name: str, results: list, tier_accs: dict, accuracy: f
     # Confidence note
     if len(results) < 200:
         print(f"\n  {DIM}⚠ Using {len(results)} probes (sampled). For more precise estimates, "
-              f"use the full 1400-probe set.{RESET}")
+              f"use the full 1,311-probe clean set.{RESET}")
     print()
 
     # Inspect mode: show all probes
@@ -366,7 +397,7 @@ def display_probes(probes: list):
     tier_counts = Counter(p["tier"] for p in probes)
     domain_counts = Counter(p.get("domain", "?") for p in probes)
 
-    print(f"\n  IKP Probe Set v8: {len(probes)} probes")
+    print(f"\n  IKP clean probe set (v8 minus clean_mask flags): {len(probes)} probes")
     print(f"\n  Per tier:")
     for t in sorted(tier_counts):
         info = TIER_INFO.get(t, {})
@@ -435,7 +466,11 @@ def main():
     # Evaluation options
     eval_group = parser.add_argument_group("Evaluation")
     eval_group.add_argument("--sample", "-n", type=int, metavar="N",
-                            help="Sample N probes (default: use all 1400)")
+                            help="Sample N probes (default: use all 1,311 clean probes)")
+    eval_group.add_argument("--answer-keys", choices=ANSWER_KEY_CHOICES, default="calibrated",
+                            help="Answer keys for the judge (default: calibrated). 'widened' applies "
+                                 "the pending multi-gold keys; estimates are then biased upward "
+                                 "until the calibration is refit on re-judged results.")
     eval_group.add_argument("--workers", "-w", type=int, default=16,
                             help="Parallel workers (default: 16)")
     eval_group.add_argument("--sequential", "-s", action="store_true",
@@ -461,7 +496,10 @@ def main():
         display_calibration()
         return
 
-    probes = json.load(open(PROBE_FILE, encoding="utf-8"))
+    probes = load_probes(args.answer_keys)
+    if args.answer_keys != "calibrated":
+        print(f"  Warning: --answer-keys {args.answer_keys} grades more leniently than the "
+              f"calibration cohort; N_eff will be biased upward.")
 
     if args.inspect_probes:
         display_probes(probes)
@@ -504,7 +542,7 @@ def main():
     if not judge_key:
         print(f"  Error: OPENROUTER_API_KEY needed for the judge model. Set it as env var.")
         sys.exit(1)
-    judge_fn = make_judge_fn(judge_key)
+    judge_fn = make_judge_fn(judge_key, args.answer_keys)
 
     # Run evaluation
     total = len(probes)
@@ -584,6 +622,7 @@ def main():
             "model": args.model,
             "api_base": args.api_base,
             "probes_used": len(results),
+            "answer_keys": args.answer_keys,
             "accuracy": accuracy,
             "raw_accuracy": raw_accuracy,
             "estimated_params_B": estimated_B,  # kept for compatibility; == n_eff_B
