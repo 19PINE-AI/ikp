@@ -29,7 +29,7 @@ already ships in `data/`.
 | Corpus-grounded | `11_corpus_grounded_t5t7.py` | T5–T7 corpus-grounded probes |
 | Fingerprint probes | `12_fingerprint_probes.py` | Extended-phrasing subset for §D |
 | Distillation det. | `13_distillation_detection.py` | Early fingerprint analysis |
-| Fingerprinting | `14_comprehensive_fingerprinting.py` | Fig 9 + `results/tables/fp_*.tex` |
+| Fingerprinting | `14_comprehensive_fingerprinting.py` | Fig 9 + `results/tables/fp_*.tex` (committed outputs predate the PR #11 answer normalisation; see the script docstring) |
 | Densing analysis | `15_densing_law_analysis.py` | `data/densing_analysis_data.csv` + appendix stats |
 | Dataset assembly | `assemble_final_dataset.py` | `data/probes/final_probe_set_v8.json` |
 | Metadata | `add_release_dates.py` | Augments `configs/all_models.json` |

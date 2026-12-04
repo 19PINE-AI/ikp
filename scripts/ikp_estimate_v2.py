@@ -197,7 +197,7 @@ def show(model_name, est, n_probes, split):
 
 # ── Live run (thin wrapper over v1's query+judge) ──────────────
 def run_live(args):
-    probes = json.load(open(v1.PROBE_FILE))
+    probes = v1.load_probes()  # calibrated keys; see v1 --answer-keys
     split = load_split()
     probes = filter_probes(probes, split, args.split)
 

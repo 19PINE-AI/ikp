@@ -25,7 +25,9 @@ python scripts/ikp_estimate.py --model openai/gpt-4.1
 ```
 
 The tool will (1) send a sanity-check probe (``capital of France''),
-(2) fan out 16 parallel workers over the 1,400 probes, (3) judge each
+(2) fan out 16 parallel workers over the 1,311 clean probes
+(`data/probes/final_probe_set_clean.json`, the set the calibration is
+scored on), (3) judge each
 answer with Gemini 3 Flash Preview, (4) print a per-tier breakdown and
 an estimated parameter count. Typical cost per run: **$0.10–$3** at
 OpenRouter list prices, depending on the target model and thinking
@@ -96,7 +98,8 @@ python scripts/ikp_estimate.py [options]
 
 | Flag | Default | Purpose |
 |---|---|---|
-| `--sample, -n N` | all 1400 | Stratified random sample: `N/7` probes per tier. Use 200–400 for a fast first pass. |
+| `--sample, -n N` | all 1,311 | Stratified random sample: `N/7` probes per tier. Use 200–400 for a fast first pass. |
+| `--answer-keys {calibrated,widened}` | `calibrated` | Judge against the keys the calibration cohort was scored with (default), or against the pending multi-gold keys in `data/probes/widened_answer_keys_pending.json`. `widened` grades more leniently than the calibration, so its N_eff is biased upward; it stays opt-in until the stored results are re-judged with those keys and the calibration is refit. |
 | `--workers, -w N` | 16 | Parallel requests. Lower this if your provider rate-limits. |
 | `--sequential, -s` | off | Force `workers=1`. |
 | `--output, -o FILE` | — | Dump full per-probe results + calibration metadata to JSON. |
@@ -129,7 +132,8 @@ With `--output out.json`:
 {
   "model": "openai/gpt-4.1",
   "api_base": "https://openrouter.ai/api/v1",
-  "probes_used": 1400,
+  "probes_used": 1311,
+  "answer_keys": "calibrated",
   "accuracy":      0.639,      // λ=0: correct / total, averaged per tier (no penalty)
   "raw_accuracy":  0.639,      // overall correct / total
   "estimated_params_B": 663.6,
