@@ -23,6 +23,14 @@ The three metrics are used to classify pairs into:
     HSS < 0.1 on >= 15 joint-wrong probes
   - independent (different vendor, HSS near 0).
 
+NOTE (PR #11): norm_answer() now strips <think> blocks, collapses "In what
+year" answers to the year and keeps 200 characters instead of 80. The
+committed outputs (Fig 9, results/tables/fp_*.tex, and the fingerprints that
+scripts/20_single_token_complementarity.py reads) predate that change and
+were made with the old normalisation. Rerunning this script changes HSS for
+most pairs; regenerate those outputs (and the paper numbers and the pinned
+hash in script 20) together if you do.
+
 Cross-vendor pairs flagged with HSS >= 0.2 are candidate distillation
 signatures.
 
