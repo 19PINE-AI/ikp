@@ -82,6 +82,10 @@ def main() -> None:
     knowledge_pairs = json.loads(knowledge_bytes)["all_pairs"]
     knowledge_sha256 = hashlib.sha256(knowledge_bytes).hexdigest()
     model_ids = load_model_ids(PROJECT_ROOT / "data" / "results")
+    # The stem -> served-ID map decides the cohort, so pin it too.
+    model_ids_sha256 = hashlib.sha256(
+        json.dumps(model_ids, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
     distances, distance_sha256 = load_external_distances(args.single_token_artifact)
     aligned = align_fingerprint_pairs(knowledge_pairs, model_ids, distances)
     summary = summarize_alignment(aligned)
@@ -91,6 +95,9 @@ def main() -> None:
         "single_token_matrix_sha256": distance_sha256,
         "ikp_fingerprint_results": str(knowledge_path.relative_to(PROJECT_ROOT)),
         "ikp_fingerprint_results_sha256": knowledge_sha256,
+        "ikp_model_id_map": "data/results/*.json stem -> model_id (non-thinking files)",
+        "ikp_model_id_map_entries": len(model_ids),
+        "ikp_model_id_map_sha256": model_ids_sha256,
         "alignment": "exact served model identifier; non-thinking IKP runs only",
     }
 

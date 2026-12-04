@@ -2,6 +2,7 @@
   "n_models": 82,
   "n_pairs": 3321,
   "min_joint_wrong_for_hss": 10,
+  "vendor_grouping": "served model-ID namespace (prefix before '/')",
   "correlations": {
     "all": {
       "jaccard": {
@@ -40,6 +41,9 @@
     "single_token_matrix_sha256": "0eb6821716d6420c814285db73d4edacb6c7104b576079be2500cbcda21d76a5",
     "ikp_fingerprint_results": "results/comprehensive_fingerprint_results.json",
     "ikp_fingerprint_results_sha256": "2837a6f9bdc35b79adfc805bbe5ba4d342a732eb351fd3bd54049d23d433372d",
+    "ikp_model_id_map": "data/results/*.json stem -> model_id (non-thinking files)",
+    "ikp_model_id_map_entries": 134,
+    "ikp_model_id_map_sha256": "60a89d2975fa7521d2faec72e3bc75de7b023354dcc21fa09eb549be48d1d501",
     "alignment": "exact served model identifier; non-thinking IKP runs only"
   }
 }

@@ -12,6 +12,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+import math
 import re
 
 from scipy.stats import spearmanr
@@ -89,11 +90,18 @@ def _correlation(rows, metric):
     if len(rows) < 2:
         return {"n": len(rows), "spearman_rho": None}
     result = spearmanr([-row["jsd"] for row in rows], [row[metric] for row in rows])
-    return {"n": len(rows), "spearman_rho": round(float(result.statistic), 3)}
+    rho = float(result.statistic)
+    # Constant inputs give NaN; report "undefined" rather than emit JSON NaN.
+    return {"n": len(rows), "spearman_rho": round(rho, 3) if math.isfinite(rho) else None}
 
 
 def summarize_alignment(aligned, min_joint_wrong=10):
-    """Return descriptive correlations for all, within-, and cross-vendor pairs."""
+    """Return descriptive correlations for all, within-, and cross-vendor pairs.
+
+    "Vendor" is the served model-ID namespace (the part before "/", e.g.
+    ``google/`` or ``meta-llama/``), not an IKP family label: Gemini and Gemma
+    are both ``google/``; a third-party fine-tune is grouped with its host.
+    """
     pair_ids = [(row["model_a"], row["model_b"]) for row in aligned]
     if len(pair_ids) != len(set(pair_ids)):
         raise ValueError("aligned model pairs must be unique")
@@ -127,6 +135,7 @@ def summarize_alignment(aligned, min_joint_wrong=10):
         "n_models": len(models),
         "n_pairs": len(aligned),
         "min_joint_wrong_for_hss": min_joint_wrong,
+        "vendor_grouping": "served model-ID namespace (prefix before '/')",
         "correlations": correlations,
     }
 
@@ -159,7 +168,7 @@ def render_latex_table(summary):
 {body}
         \\bottomrule
     \\end{{tabular}}
-    \\caption{{Descriptive rank association between single-token behavioral similarity ($-\\mathrm{{JSD}}$) and IKP knowledge-fingerprint similarity. HSS rows require at least ten probes on which both models are wrong. Pairwise observations share models, so ordinary significance tests for unrelated pairs do not apply; the correlations quantify signal overlap only.}}
+    \\caption{{Descriptive rank association between single-token behavioral similarity ($-\\mathrm{{JSD}}$) and IKP knowledge-fingerprint similarity. Vendor is the served model-ID namespace (prefix before ``/''). HSS rows require at least ten probes on which both models are wrong. Pairwise observations share models, so ordinary significance tests for unrelated pairs do not apply; the correlations quantify signal overlap only.}}
     \\label{{tab:single-token-complementarity}}
 \\end{{table}}
 """

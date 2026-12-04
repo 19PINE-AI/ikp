@@ -1,4 +1,5 @@
 import hashlib
+import importlib.util
 import io
 import json
 import unittest
@@ -154,6 +155,7 @@ class SingleTokenComplementarityTests(unittest.TestCase):
             "n_models": 82,
             "n_pairs": 3321,
             "min_joint_wrong_for_hss": 10,
+            "vendor_grouping": "served model-ID namespace (prefix before '/')",
             "correlations": {
                 "all": {
                     "jaccard": {"n": 3321, "spearman_rho": 0.282},
@@ -177,6 +179,13 @@ class SingleTokenComplementarityTests(unittest.TestCase):
                 ),
                 "ikp_fingerprint_results_sha256": (
                     "2837a6f9bdc35b79adfc805bbe5ba4d342a732eb351fd3bd54049d23d433372d"
+                ),
+                "ikp_model_id_map": (
+                    "data/results/*.json stem -> model_id (non-thinking files)"
+                ),
+                "ikp_model_id_map_entries": 134,
+                "ikp_model_id_map_sha256": (
+                    "60a89d2975fa7521d2faec72e3bc75de7b023354dcc21fa09eb549be48d1d501"
                 ),
                 "alignment": (
                     "exact served model identifier; non-thinking IKP runs only"
@@ -202,6 +211,37 @@ class SingleTokenComplementarityTests(unittest.TestCase):
             PROJECT_ROOT / "results" / "tables" / "single_token_complementarity.tex"
         )
         self.assertEqual(table_path.read_text(), render_latex_table(result))
+
+    def test_committed_result_pins_current_model_id_map(self):
+        spec = importlib.util.spec_from_file_location(
+            "single_token_script",
+            PROJECT_ROOT / "scripts" / "20_single_token_complementarity.py",
+        )
+        script = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(script)
+        model_ids = script.load_model_ids(PROJECT_ROOT / "data" / "results")
+        digest = hashlib.sha256(
+            json.dumps(model_ids, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        result = json.loads(
+            (PROJECT_ROOT / "results" / "single_token_complementarity.json").read_text()
+        )
+        self.assertEqual(result["source"]["ikp_model_id_map_entries"], len(model_ids))
+        self.assertEqual(result["source"]["ikp_model_id_map_sha256"], digest)
+
+    def test_constant_inputs_report_undefined_correlation(self):
+        aligned = [
+            {"model_a": "v/a", "model_b": "v/b", "jsd": 0.1,
+             "jaccard": 0.5, "hss": 0.0, "lift": 1.0, "both_wrong": 20},
+            {"model_a": "v/a", "model_b": "w/c", "jsd": 0.5,
+             "jaccard": 0.5, "hss": 0.0, "lift": 1.0, "both_wrong": 20},
+            {"model_a": "v/b", "model_b": "w/c", "jsd": 0.3,
+             "jaccard": 0.5, "hss": 0.0, "lift": 1.0, "both_wrong": 20},
+        ]
+        summary = summarize_alignment(aligned)
+        self.assertIsNone(summary["correlations"]["all"]["jaccard"]["spearman_rho"])
+        self.assertIsNone(summary["correlations"]["all"]["hss"]["spearman_rho"])
+        json.dumps(summary, allow_nan=False)
 
 
 if __name__ == "__main__":
